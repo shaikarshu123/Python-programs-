@@ -1,0 +1,293 @@
+1.TWO SUM
+class Solution(object):
+    def twoSum(self, nums, target):
+        """
+        :type nums: List[int]
+        :type target: int
+        :rtype: List[int]
+        """
+        num_map = {}  # value -> index
+
+        for i, num in enumerate(nums):
+            complement = target - num
+            if complement in num_map:
+                return [num_map[complement], i]
+            num_map[num] = i
+
+        # If no solution found (though problem guarantees one)
+        return []
+
+2.LONGEST SUBSTRING WITHOUT REPEATING CHARACTER.
+class Solution(object):
+    def lengthOfLongestSubstring(self, s):
+        """
+        :type s: str
+        :rtype: int
+        """
+        char_index = {}  # Stores the last index of each character
+        left = 0  # Left pointer of the sliding window
+        max_length = 0
+
+        for right in range(len(s)):
+            # If character already seen, move left pointer
+            if s[right] in char_index and char_index[s[right]] >= left:
+                left = char_index[s[right]] + 1
+
+            # Update the last seen index of the current character
+            char_index[s[right]] = right
+
+            # Calculate the current window length
+            max_length = max(max_length, right - left + 1)
+
+        return max_length
+3.MEDIAN OF TWO SORTED ARRAYS.
+class Solution(object):
+    def findMedianSortedArrays(self, nums1, nums2):
+        """
+        :type nums1: List[int]
+        :type nums2: List[int]
+        :rtype: float
+        """
+         # Ensure nums1 is the smaller array
+        if len(nums1) > len(nums2):
+            nums1, nums2 = nums2, nums1
+
+        m, n = len(nums1), len(nums2)
+        total = m + n
+        half = total // 2
+
+        left, right = 0, m
+        while left <= right:
+            i = (left + right) // 2  # Partition index in nums1
+            j = half - i              # Partition index in nums2
+
+            # Handle edges: use -inf and inf for out-of-bound indices
+            Aleft = nums1[i - 1] if i > 0 else float("-inf")
+            Aright = nums1[i] if i < m else float("inf")
+            Bleft = nums2[j - 1] if j > 0 else float("-inf")
+            Bright = nums2[j] if j < n else float("inf")
+
+            # Check if we have found correct partition
+            if Aleft <= Bright and Bleft <= Aright:
+                # Odd total length → median is middle element
+                if total % 2:
+                    return float(min(Aright, Bright))
+                # Even total length → average of two middle elements
+                return (max(Aleft, Bleft) + min(Aright, Bright)) / 2.0
+            elif Aleft > Bright:
+                # Move partition left
+                right = i - 1
+            else:
+                # Move partition right
+                left = i + 1
+        
+4.LONGEST PALINDROMIC SUBSTRING.
+class Solution(object):
+    def longestPalindrome(self, s):
+        """
+        :type s: str
+        :rtype: str
+        """
+        if not s or len(s) == 1:
+            return s
+
+        start, end = 0, 0  # indices of the longest palindrome found
+
+        def expand_from_center(left, right):
+            # Expand while the substring is palindrome
+            while left >= 0 and right < len(s) and s[left] == s[right]:
+                left -= 1
+                right += 1
+            # Return the length of the palindrome
+            return right - left - 1  # subtract 1 because we went one step too far
+
+        for i in range(len(s)):
+            # Odd-length palindrome (center at i)
+            len1 = expand_from_center(i, i)
+            # Even-length palindrome (center between i and i+1)
+            len2 = expand_from_center(i, i + 1)
+
+            # Take the longer palindrome
+            max_len = max(len1, len2)
+
+            # Update start and end pointers if we found a longer palindrome
+            if max_len > (end - start):
+                start = i - (max_len - 1) // 2
+                end = i + max_len // 2
+
+        # Return the longest palindromic substring
+        return s[start:end + 1]
+5.ZIG ZAG CONVERSION.
+class Solution(object):
+    def convert(self, s, numRows):
+        """
+        :type s: str
+        :type numRows: int
+        :rtype: str
+        """
+        # Edge case: only one row, no zigzag pattern needed
+        if numRows == 1 or numRows >= len(s):
+            return s
+
+        # Create an array for each row
+        rows = [''] * numRows
+        cur_row = 0
+        going_down = False
+
+        # Traverse characters, appending to appropriate row
+        for c in s:
+            rows[cur_row] += c
+            # Change direction when reaching top or bottom row
+            if cur_row == 0 or cur_row == numRows - 1:
+                going_down = not going_down
+            # Move current row pointer
+            cur_row += 1 if going_down else -1
+
+        # Combine rows to form the final string
+        return ''.join(rows)
+6.REVERSE INTEGER. 
+
+class Solution(object):
+    def reverse(self, x):
+        """
+        :type x: int
+        :rtype: int
+        """
+        INT_MAX = 2**31 - 1  # 2147483647
+        INT_MIN = -2**31     # -2147483648
+
+        sign = -1 if x < 0 else 1
+        x_abs = abs(x)
+        reversed_num = 0
+
+        while x_abs != 0:
+            pop = x_abs % 10
+            x_abs //= 10
+
+            # Check for overflow before multiplying by 10
+            if reversed_num > (INT_MAX - pop) / 10:
+                return 0
+
+            reversed_num = reversed_num * 10 + pop
+
+        return sign * reversed_num.
+
+7.STRING TO INTEGER. 
+class Solution(object):
+    def myAtoi(self, s):
+        """
+        :type s: str
+        :rtype: int
+        """
+        INT_MAX = 2**31 - 1
+        INT_MIN = -2**31
+
+        i = 0
+        n = len(s)
+        # Skip leading whitespace
+        while i < n and s[i] == ' ':
+            i += 1
+
+        if i == n:
+            return 0
+
+        # Check for sign
+        sign = 1
+        if s[i] == '+':
+            i += 1
+        elif s[i] == '-':
+            sign = -1
+            i += 1
+
+        result = 0
+        # Process numeric digits and build the number
+        while i < n and s[i].isdigit():
+            digit = int(s[i])
+
+            # Check for overflow and clamp
+            if result > (INT_MAX - digit) // 10:
+                return INT_MAX if sign == 1 else INT_MIN
+
+            result = result * 10 + digit
+            i += 1
+
+        return sign * result. 
+
+8.PALINDROME NUMBER. 
+
+class Solution(object):
+    def isPalindrome(self, x):
+        """
+        :type x: int
+        :rtype: bool
+        """
+        # Negative numbers are not palindrome
+        if x < 0:
+            return False
+
+        # Convert integer to string to check palindrome
+        x_str = str(x)
+        return x_str == x_str[::-1]
+9.REGULAR EXPRESSION MATCHING. 
+
+class Solution(object):
+    def isMatch(self, s, p):
+        """
+        :type s: str
+        :type p: str
+        :rtype: bool
+        """
+
+        memo = {}
+
+        def dfs(i, j):
+            if (i, j) in memo:
+                return memo[(i, j)]
+
+            # If pattern is finished, string must be finished too
+            if j == len(p):
+                memo[(i, j)] = (i == len(s))
+                return memo[(i, j)]
+
+            # Check if first character matches
+            first_match = i < len(s) and (p[j] == s[i] or p[j] == '.')
+
+            # If next char in pattern is '*', we can either:
+            # 1. Skip this part of pattern (zero occurrence)
+            # 2. Use '*' to match one character if first_match is true
+            if j + 1 < len(p) and p[j+1] == '*':
+                memo[(i, j)] = dfs(i, j + 2) or (first_match and dfs(i + 1, j))
+                return memo[(i, j)]
+            else:
+                # Otherwise just check next characters if first matched
+                memo[(i, j)] = first_match and dfs(i + 1, j + 1)
+                return memo[(i, j)]
+
+        return dfs(0, 0)
+10.CONTAINER WITH MOST WATER. 
+
+class Solution(object):
+    def maxArea(self, height):
+        """
+        :type height: List[int]
+        :rtype: int
+        """
+        left, right = 0, len(height) - 1
+        max_area = 0
+        
+        while left < right:
+            # Calculate the current area with the left and right pointers
+            width = right - left
+            h = min(height[left], height[right])
+            current_area = width * h
+            
+            # Update the maximum area found
+            max_area = max(max_area, current_area)
+            
+            # Move the pointer pointing to the shorter line
+            if height[left] < height[right]:
+                left += 1
+            else:
+                right -= 1
+        
+        return max_area
